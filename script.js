@@ -1,89 +1,30 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const html = document.documentElement;
-  const themeToggle = document.getElementById('themeToggle');
-  const navToggle = document.getElementById('navToggle');
-  const navMenu = document.getElementById('navMenu');
-  const copyBtn = document.getElementById('copyEmail');
-  const emailLink = document.getElementById('emailLink');
-  const toTop = document.getElementById('toTop');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Theme
-  const savedTheme = localStorage.getItem('portfolio-theme');
-  if (savedTheme === 'dark' || savedTheme === 'light') html.setAttribute('data-theme', savedTheme);
-
-  themeToggle?.addEventListener('click', () => {
-    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    localStorage.setItem('portfolio-theme', next);
-  });
-
-  // Mobile navigation
-  navToggle?.addEventListener('click', () => {
-    const open = navMenu.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', String(open));
-  });
-
-  navMenu?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('open');
-      navToggle?.setAttribute('aria-expanded', 'false');
-    });
-  });
-
-  // Active section
-  const sections = document.querySelectorAll('main section[id]');
-  const links = document.querySelectorAll('.nav__link[href^="#"]');
-  if (sections.length && links.length) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        links.forEach(link => link.classList.remove('active'));
-        document.querySelector(`.nav__link[href="#${entry.target.id}"]`)?.classList.add('active');
-      });
-    }, { rootMargin: '-40% 0px -50% 0px' });
-    sections.forEach(section => observer.observe(section));
-  }
-
-  // Reveal
-  const reveals = document.querySelectorAll('.reveal');
-  if (reduceMotion) {
-    reveals.forEach(el => el.classList.add('in-view'));
-  } else {
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(el => revealObserver.observe(el));
-  }
-
-  // Copy email
-  copyBtn?.addEventListener('click', async () => {
-    const email = emailLink?.textContent.trim();
-    if (!email) return;
-    const original = copyBtn.textContent;
-    try {
-      await navigator.clipboard.writeText(email);
-      copyBtn.textContent = 'Copied';
-    } catch {
-      copyBtn.textContent = 'Copy failed';
-    }
-    setTimeout(() => { copyBtn.textContent = original; }, 1600);
-  });
-
-  // Back to top
-  window.addEventListener('scroll', () => {
-    toTop?.classList.toggle('show', window.scrollY > 550);
-  }, { passive: true });
-
-  toTop?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  });
-
-  const year = document.getElementById('year');
-  if (year) year.textContent = new Date().getFullYear();
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.documentElement;
+ const theme=document.getElementById('themeToggle');
+ const menu=document.getElementById('menuBtn');
+ const nav=document.getElementById('nav');
+ const progress=document.getElementById('progress');
+ const top=document.getElementById('toTop');
+ const modal=document.getElementById('projectModal');
+ const modalContent=document.getElementById('modalContent');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const saved=localStorage.getItem('portfolio-theme');
+ if(saved) root.dataset.theme=saved;
+ theme.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;localStorage.setItem('portfolio-theme',next)});
+ menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',open)});
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+ const reveals=document.querySelectorAll('.reveal');
+ if(reduce) reveals.forEach(x=>x.classList.add('in')); else new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');}}),{threshold:.08}).observe;
+ if(!reduce){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});reveals.forEach(x=>io.observe(x));}
+ const update=()=>{const h=document.documentElement.scrollHeight-innerHeight;progress.style.width=(h>0?(scrollY/h)*100:0)+'%';top.classList.toggle('show',scrollY>650)};addEventListener('scroll',update,{passive:true});update();top.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+ const cases={
+  crimson:{type:'01 / SECURITY',title:'CrimsonEye Audit Tool',intro:'A Python security auditing tool combining file integrity monitoring with network vulnerability auditing.',sections:[['Problem','Systems need a practical way to detect unexpected file changes and identify exposed TCP services during security assessment.'],['Approach','CrimsonEye uses SHA-256 hashes to compare file state over time, detects additions, deletions and modifications, and includes a TCP port scanner for identifying open or potentially insecure services.'],['Architecture','File System → SHA-256 Hash → Integrity Comparison → Detection / Report'],['Evidence','Python implementation with sockets and structured JSON/TXT reporting. The project is designed around security auditing and digital-forensics concepts.']]},
+  geai:{type:'02 / AI SYSTEM',title:'GEAI — General Effective Artificial Intelligence',intro:'A local-first AI platform exploring how an AI system can acquire knowledge, retrieve context and maintain persistent memory.',sections:[['Problem','Build a personal AI system that can work with acquired knowledge instead of relying only on a single conversational context.'],['Approach','GEAI combines web crawling, knowledge acquisition, semantic search, concept mapping, fact extraction and persistent-memory architecture with a local LLM workflow.'],['Architecture','User → GEAI → Knowledge / RAG / Memory → LLM → Response'],['Stack','Python · FastAPI · Ollama · Llama 3 · BeautifulSoup · Requests · RAG']]},
+  doorlock:{type:'03 / EMBEDDED',title:'Password Based Door Lock System',intro:'An Arduino-based access-control prototype built around keypad authentication and physical actuation.',sections:[['Problem','Create a simple electronic access-control mechanism with user input, feedback and a physical locking action.'],['Approach','A 4×4 matrix keypad captures the password, a 16×2 LCD provides feedback, validation controls access, and a servo performs the locking action. A buzzer provides an additional alert channel.'],['Architecture','Keypad → Arduino → Password Validation → LCD / Buzzer → Servo'],['Future direction','The original project concept included potential RFID or mobile integration.']]}
+ };
+ document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{const d=cases[btn.dataset.open];modalContent.innerHTML=`<div class="case-head"><small>${d.type}</small><h3>${d.title}</h3><p>${d.intro}</p></div>${d.sections.map(s=>`<div class="case-section"><h4>${s[0].toUpperCase()}</h4>${s[0]==='Architecture'?`<div class="case-flow">${s[1].split(' → ').map((x,i)=>`${i?'<b>→</b>':''}<span>${x}</span>`).join('')}</div>`:`<p>${s[1]}</p>`}</div>`).join('')}`;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}));
+ const close=()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow=''};modal.addEventListener('click',e=>{if(e.target.dataset.close==='modal')close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const labData={host:['HOST / VMWARE','VMware Workstation is the host layer for the controlled virtual environment.','Role: virtualization and environment management.'],kali:['KALI LINUX','Primary security-testing workstation used for controlled practice.','Focus: Nmap, Burp Suite, network discovery and security workflows.'],windows:['WINDOWS','Windows environment for administration, troubleshooting and cross-platform testing.','Focus: Windows administration, networking and system behaviour.'],ubuntu:['UBUNTU','Linux environment used for command-line, services and SSH practice.','Focus: Linux administration, SSH and network configuration.'],meta:['METASPLOITABLE','Intentionally vulnerable target used only inside the isolated lab.','Focus: controlled security testing and learning remediation concepts.']};
+ const detail=document.getElementById('labDetail');document.querySelectorAll('[data-lab]').forEach(n=>n.addEventListener('click',()=>{document.querySelectorAll('[data-lab]').forEach(x=>x.classList.remove('active'));n.classList.add('active');const d=labData[n.dataset.lab];detail.innerHTML=`<span class="lab-detail__no">${d[0]}</span><h3>${n.querySelector('strong').textContent}</h3><p>${d[1]}</p><div class="detail-rule"></div><div class="detail-status"><span>LAB FOCUS</span><strong>${d[2]}</strong></div>`}));
+ document.getElementById('year').textContent=new Date().getFullYear();
 });
